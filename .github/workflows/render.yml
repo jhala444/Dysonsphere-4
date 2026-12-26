@@ -47,7 +47,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install headless EGL/OpenGL runtime
+      - name: Install headless EGL/OpenGL and Xvfb
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -64,7 +64,8 @@ jobs:
             libsm6 \
             libice6 \
             libx11-6 \
-            libxext6
+            libxext6 \
+            xvfb
 
       - name: Unit tests (timing, chunk coverage, gear meshing, job cap)
         run: python3 -m unittest discover -s tests -v
@@ -92,10 +93,10 @@ jobs:
           key: ${{ steps.blender-cache.outputs.cache-primary-key }}
 
       - name: Build scene
-        run: $BLENDER -b --factory-startup --python-exit-code 1 --python scripts/build_scene.py -- --out build/dyson.blend
+        run: xvfb-run -a $BLENDER -b --factory-startup --python-exit-code 1 --python scripts/build_scene.py -- --out build/dyson.blend
 
       - name: Validate (30 s, 11 shots, 12+ moving mechanisms per shot, 1440p)
-        run: $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
+        run: xvfb-run -a $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
 
       - name: Smoke render one still per shot
         env:
@@ -103,7 +104,7 @@ jobs:
           GALLIUM_DRIVER: llvmpipe
         run: |
           for row in $(python3 -c "import sys;sys.path.insert(0,'scripts');from dyson.timeline import shot_table as t;print(*[f\"{r['id']}:{(r['start']+r['end'])//2}\" for r in t()])"); do
-            $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+            xvfb-run -a $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
               --shot "${row%:*}" --frames "${row#*:}" --quality preview --out renders/smoke
           done
 
@@ -140,7 +141,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install headless EGL/OpenGL runtime
+      - name: Install headless EGL/OpenGL and Xvfb
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
@@ -157,7 +158,8 @@ jobs:
             libsm6 \
             libice6 \
             libx11-6 \
-            libxext6
+            libxext6 \
+            xvfb
 
       - name: Restore Blender archive
         uses: actions/cache/restore@v6
@@ -200,7 +202,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE: "1"
           GALLIUM_DRIVER: llvmpipe
         run: |
-          $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+          xvfb-run -a $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
             --shot "${{ matrix.shot }}" --frames "${{ matrix.start }}-${{ matrix.end }}" \
             --quality "$QUALITY" --out renders/frames --time-budget-min 320
 
@@ -224,7 +226,6 @@ jobs:
   assemble:
     name: Assemble and check the film
     needs: [prepare, render]
-    # runs even if some render jobs failed, so the missing frames get listed
     if: ${{ !cancelled() && needs.prepare.result == 'success' }}
     runs-on: ${{ inputs.runner }}
     timeout-minutes: 90
