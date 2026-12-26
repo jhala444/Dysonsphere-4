@@ -103,6 +103,8 @@ def render_settings(cfg, quality="final"):
     q = cfg["quality"][quality]
     sc.render.engine = "CYCLES"
     sc.cycles.device = "CPU"
+        if hasattr(sc.render, "compositor_device"):
+        sc.render.compositor_device = "CPU"
     sc.render.resolution_x, sc.render.resolution_y = cfg["resolution"]
     sc.render.resolution_percentage = q["scale"]
     sc.render.fps = cfg["fps"]
