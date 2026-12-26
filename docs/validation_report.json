@@ -1,0 +1,364 @@
+{
+  "fingerprint": "da09fd64a3",
+  "passed": true,
+  "failures": [],
+  "total_frames": 720,
+  "total_seconds": 30.0,
+  "shot_count": 11,
+  "render_size": [
+    2560,
+    1440
+  ],
+  "tagged_mechanisms": 283,
+  "gear_meshing": {
+    "pair_samples": 72,
+    "misaligned": 0
+  },
+  "shots": [
+    {
+      "shot": "S01",
+      "name": "Arrival",
+      "frames": 72,
+      "seconds": 3.0,
+      "mechanisms_visible_and_moving": 160,
+      "mechanism_types": {
+        "turbine": 17,
+        "maintenance_arm": 9,
+        "folding_radiator": 11,
+        "tracking_dish": 13,
+        "rail_tram": 9,
+        "rotating_ring": 3,
+        "cargo_carriage": 5,
+        "solar_array_tracker": 55,
+        "spur_gear": 7,
+        "pinion_gear": 17,
+        "bearing_drum": 10,
+        "iris_shutter": 3,
+        "radar_sweeper": 1
+      },
+      "ships_visible": 34,
+      "star_visible_fraction": 0.75,
+      "star_screen_xy": [
+        0.5,
+        0.517
+      ],
+      "star_screen_radius": 0.1,
+      "max_turn_deg_per_s": 2.33,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 136.8
+    },
+    {
+      "shot": "S02",
+      "name": "Crown",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 132,
+      "mechanism_types": {
+        "turbine": 16,
+        "maintenance_arm": 8,
+        "folding_radiator": 12,
+        "tracking_dish": 14,
+        "rail_tram": 8,
+        "rotating_ring": 3,
+        "cargo_carriage": 2,
+        "solar_array_tracker": 29,
+        "spur_gear": 8,
+        "pinion_gear": 18,
+        "bearing_drum": 9,
+        "iris_shutter": 3,
+        "radar_sweeper": 2
+      },
+      "ships_visible": 23,
+      "star_visible_fraction": 0.774,
+      "star_screen_xy": [
+        0.5,
+        0.472
+      ],
+      "star_screen_radius": 0.097,
+      "max_turn_deg_per_s": 3.49,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 135.8
+    },
+    {
+      "shot": "S03",
+      "name": "Collector run",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 102,
+      "mechanism_types": {
+        "turbine": 12,
+        "maintenance_arm": 8,
+        "folding_radiator": 7,
+        "tracking_dish": 7,
+        "rail_tram": 8,
+        "rotating_ring": 3,
+        "drive_rollers": 2,
+        "cargo_carriage": 3,
+        "solar_array_tracker": 22,
+        "spur_gear": 7,
+        "pinion_gear": 13,
+        "bearing_drum": 7,
+        "clamp_pistons": 2,
+        "iris_shutter": 1
+      },
+      "ships_visible": 29,
+      "star_visible_fraction": 0.69,
+      "star_screen_xy": [
+        0.5,
+        0.659
+      ],
+      "star_screen_radius": 0.105,
+      "max_turn_deg_per_s": 4.58,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 64.9
+    },
+    {
+      "shot": "S04",
+      "name": "Girder approach",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 54,
+      "mechanism_types": {
+        "turbine": 8,
+        "maintenance_arm": 5,
+        "tracking_dish": 5,
+        "rail_tram": 3,
+        "folding_radiator": 5,
+        "rotating_ring": 3,
+        "drive_rollers": 1,
+        "cargo_carriage": 2,
+        "solar_array_tracker": 4,
+        "spur_gear": 3,
+        "pinion_gear": 7,
+        "bearing_drum": 4,
+        "iris_shutter": 2,
+        "clamp_pistons": 2
+      },
+      "ships_visible": 11,
+      "star_visible_fraction": 0.446,
+      "star_screen_xy": [
+        0.599,
+        0.61
+      ],
+      "star_screen_radius": 0.159,
+      "max_turn_deg_per_s": 0.47,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 49.5
+    },
+    {
+      "shot": "S05",
+      "name": "Drive hub",
+      "frames": 60,
+      "seconds": 2.5,
+      "mechanisms_visible_and_moving": 41,
+      "mechanism_types": {
+        "maintenance_arm": 2,
+        "turbine": 4,
+        "folding_radiator": 5,
+        "rail_tram": 3,
+        "rotating_ring": 3,
+        "drive_rollers": 1,
+        "solar_array_tracker": 6,
+        "spur_gear": 3,
+        "pinion_gear": 6,
+        "bearing_drum": 3,
+        "iris_shutter": 1,
+        "clamp_pistons": 2,
+        "tracking_dish": 2
+      },
+      "ships_visible": 6,
+      "star_visible_fraction": 0.554,
+      "star_screen_xy": [
+        0.35,
+        0.335
+      ],
+      "star_screen_radius": 0.204,
+      "max_turn_deg_per_s": 0.47,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 50.7
+    },
+    {
+      "shot": "S06",
+      "name": "Gear train",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 22,
+      "mechanism_types": {
+        "folding_radiator": 3,
+        "maintenance_arm": 3,
+        "turbine": 2,
+        "rail_tram": 1,
+        "rotating_ring": 3,
+        "spur_gear": 2,
+        "pinion_gear": 3,
+        "bearing_drum": 3,
+        "iris_shutter": 1,
+        "clamp_pistons": 1
+      },
+      "ships_visible": 3,
+      "star_visible_fraction": 0.387,
+      "star_screen_xy": [
+        0.655,
+        0.689
+      ],
+      "star_screen_radius": 0.218,
+      "max_turn_deg_per_s": 0.47,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 42.9
+    },
+    {
+      "shot": "S07",
+      "name": "Iris",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 22,
+      "mechanism_types": {
+        "turbine": 2,
+        "maintenance_arm": 2,
+        "rail_tram": 1,
+        "rotating_ring": 2,
+        "cargo_carriage": 2,
+        "solar_array_tracker": 2,
+        "spur_gear": 2,
+        "pinion_gear": 5,
+        "bearing_drum": 2,
+        "iris_shutter": 1,
+        "clamp_pistons": 1
+      },
+      "ships_visible": 6,
+      "star_visible_fraction": 0.226,
+      "star_screen_xy": [
+        0.109,
+        0.696
+      ],
+      "star_screen_radius": 0.232,
+      "max_turn_deg_per_s": 0.0,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 40.7
+    },
+    {
+      "shot": "S08",
+      "name": "Maintenance deck",
+      "frames": 60,
+      "seconds": 2.5,
+      "mechanisms_visible_and_moving": 30,
+      "mechanism_types": {
+        "tracking_dish": 1,
+        "turbine": 2,
+        "maintenance_arm": 3,
+        "rail_tram": 2,
+        "folding_radiator": 2,
+        "rotating_ring": 3,
+        "drive_rollers": 1,
+        "cargo_carriage": 1,
+        "solar_array_tracker": 6,
+        "spur_gear": 3,
+        "pinion_gear": 3,
+        "bearing_drum": 2,
+        "clamp_pistons": 1
+      },
+      "ships_visible": 5,
+      "star_visible_fraction": 0.387,
+      "star_screen_xy": [
+        0.199,
+        0.873
+      ],
+      "star_screen_radius": 0.213,
+      "max_turn_deg_per_s": 2.96,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 35.8
+    },
+    {
+      "shot": "S09",
+      "name": "Convoy",
+      "frames": 66,
+      "seconds": 2.75,
+      "mechanisms_visible_and_moving": 63,
+      "mechanism_types": {
+        "folding_radiator": 8,
+        "maintenance_arm": 4,
+        "tracking_dish": 9,
+        "rail_tram": 5,
+        "turbine": 4,
+        "rotating_ring": 3,
+        "cargo_carriage": 2,
+        "solar_array_tracker": 3,
+        "spur_gear": 5,
+        "pinion_gear": 10,
+        "bearing_drum": 6,
+        "iris_shutter": 2,
+        "clamp_pistons": 2
+      },
+      "ships_visible": 14,
+      "star_visible_fraction": 0.673,
+      "star_screen_xy": [
+        0.58,
+        0.523
+      ],
+      "star_screen_radius": 0.146,
+      "max_turn_deg_per_s": 4.72,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 55.9
+    },
+    {
+      "shot": "S10",
+      "name": "Inside the cage",
+      "frames": 60,
+      "seconds": 2.5,
+      "mechanisms_visible_and_moving": 18,
+      "mechanism_types": {
+        "turbine": 1,
+        "folding_radiator": 6,
+        "maintenance_arm": 1,
+        "rail_tram": 2,
+        "rotating_ring": 3,
+        "solar_array_tracker": 3,
+        "pinion_gear": 1,
+        "radar_sweeper": 1
+      },
+      "ships_visible": 7,
+      "star_visible_fraction": 0.399,
+      "star_screen_xy": [
+        0.536,
+        -0.153
+      ],
+      "star_screen_radius": 0.293,
+      "max_turn_deg_per_s": 3.39,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 21.3
+    },
+    {
+      "shot": "S11",
+      "name": "Final reveal",
+      "frames": 72,
+      "seconds": 3.0,
+      "mechanisms_visible_and_moving": 169,
+      "mechanism_types": {
+        "turbine": 14,
+        "maintenance_arm": 10,
+        "tracking_dish": 12,
+        "rail_tram": 8,
+        "folding_radiator": 10,
+        "rotating_ring": 3,
+        "drive_rollers": 3,
+        "cargo_carriage": 4,
+        "solar_array_tracker": 61,
+        "spur_gear": 8,
+        "pinion_gear": 20,
+        "bearing_drum": 10,
+        "iris_shutter": 4,
+        "radar_sweeper": 2
+      },
+      "ships_visible": 53,
+      "star_visible_fraction": 0.72,
+      "star_screen_xy": [
+        0.5,
+        0.5
+      ],
+      "star_screen_radius": 0.087,
+      "max_turn_deg_per_s": 5.05,
+      "min_clearance": 4.0,
+      "min_distance_to_star_centre": 134.6
+    }
+  ]
+}
