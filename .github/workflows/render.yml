@@ -1,0 +1,228 @@
+name: Render Dyson sphere film
+
+# Manual only: a full render is long. One run at a time per repository (see
+# `concurrency`), and the only fan-out is the render matrix, capped at 20.
+on:
+  workflow_dispatch:
+    inputs:
+      quality:
+        description: "preview = 640x360 proof, draft = 1280x720, final = 2560x1440"
+        type: choice
+        options: [preview, draft, final]
+        default: preview
+      shots:
+        description: "Optional subset, e.g. S03,S07 (empty = whole film)"
+        type: string
+        default: ""
+      chunk_size:
+        description: "Frames per render job (raised automatically to stay under 256 jobs)"
+        type: string
+        default: "4"
+      runner:
+        description: "Runner label (a larger or self-hosted label also works)"
+        type: string
+        default: ubuntu-24.04
+      resume_run_id:
+        description: "Run id of an earlier run whose finished frames should be reused"
+        type: string
+        default: ""
+
+concurrency:
+  group: dyson-render
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    name: Validate and build scene
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    outputs:
+      matrix: ${{ steps.plan.outputs.matrix }}
+      fingerprint: ${{ steps.plan.outputs.fingerprint }}
+      frames: ${{ steps.plan.outputs.frames }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Unit tests (timing, chunk coverage, gear meshing, job cap)
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Verify reference images and config
+        run: python3 scripts/preflight.py
+
+      - name: Restore Blender archive
+        id: blender-cache
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/*.tar.xz
+          key: blender-${{ runner.os }}-${{ hashFiles('config/assets.json') }}
+
+      - name: Install libraries and Blender
+        env:
+          BLENDER_URL: ${{ vars.BLENDER_URL }}
+        run: bash scripts/ci_setup.sh
+
+      - name: Save Blender archive
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/*.tar.xz
+          key: ${{ steps.blender-cache.outputs.cache-primary-key }}
+
+      - name: Build scene
+        run: $BLENDER -b --factory-startup --python-exit-code 1 --python scripts/build_scene.py -- --out build/dyson.blend
+
+      - name: Validate (30 s, 11 shots, 12+ moving mechanisms per shot, 1440p)
+        run: $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
+
+      - name: Smoke render one still per shot
+        run: |
+          for row in $(python3 -c "import sys;sys.path.insert(0,'scripts');from dyson.timeline import shot_table as t;print(*[f\"{r['id']}:{(r['start']+r['end'])//2}\" for r in t()])"); do
+            $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+              --shot "${row%:*}" --frames "${row#*:}" --quality preview --out renders/smoke
+          done
+
+      - name: Plan render jobs
+        id: plan
+        env:
+          CHUNK: ${{ inputs.chunk_size }}
+          SHOTS: ${{ inputs.shots }}
+        run: python3 scripts/plan_chunks.py --chunk-size "$CHUNK" --shots "$SHOTS" --github-output "$GITHUB_OUTPUT"
+
+      - name: Upload scene, report and stills
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scene-${{ github.run_id }}
+          path: |
+            build/
+            renders/smoke/
+          retention-days: 7
+          overwrite: true
+          if-no-files-found: warn
+
+  render:
+    name: ${{ matrix.id }}
+    needs: prepare
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    env:
+      ARTIFACT: frames-${{ needs.prepare.outputs.fingerprint }}-${{ inputs.quality }}-${{ matrix.id }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Restore Blender archive
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/*.tar.xz
+          key: blender-${{ runner.os }}-${{ hashFiles('config/assets.json') }}
+
+      - name: Install libraries and Blender
+        env:
+          BLENDER_URL: ${{ vars.BLENDER_URL }}
+        run: bash scripts/ci_setup.sh
+
+      - name: Get the scene built once by "prepare"
+        uses: actions/download-artifact@v8
+        with:
+          name: scene-${{ github.run_id }}
+          path: .
+
+      - name: Resume from an earlier attempt of this run
+        if: github.run_attempt != '1'
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: renders/frames
+
+      - name: Resume from another run
+        if: inputs.resume_run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: renders/frames
+          run-id: ${{ inputs.resume_run_id }}
+          github-token: ${{ github.token }}
+
+      - name: Render frames
+        env:
+          QUALITY: ${{ inputs.quality }}
+        run: |
+          $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+            --shot "${{ matrix.shot }}" --frames "${{ matrix.start }}-${{ matrix.end }}" \
+            --quality "$QUALITY" --out renders/frames --time-budget-min 320
+
+      - name: Keep whatever finished (also after a failure)
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ env.ARTIFACT }}
+          path: renders/frames/
+          retention-days: 5
+          compression-level: 0
+          overwrite: true
+          if-no-files-found: warn
+
+      - name: Report failure
+        if: failure()
+        run: |
+          echo "::error title=Render ${{ matrix.id }} failed::Use 'Re-run failed jobs'; finished frames are reused."
+          echo "- ❌ \`${{ matrix.id }}\`" >> "$GITHUB_STEP_SUMMARY"
+
+  assemble:
+    name: Assemble and check the film
+    needs: [prepare, render]
+    # runs even if some render jobs failed, so the missing frames get listed
+    if: ${{ !cancelled() && needs.prepare.result == 'success' }}
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install assembly tools
+        run: |
+          pip install -r requirements.txt
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
+
+      - name: Collect frames
+        uses: actions/download-artifact@v8
+        with:
+          pattern: frames-${{ needs.prepare.outputs.fingerprint }}-${{ inputs.quality }}-*
+          path: renders/frames
+          merge-multiple: true
+
+      - name: Blend dissolves, encode and QA
+        env:
+          QUALITY: ${{ inputs.quality }}
+          SHOTS: ${{ inputs.shots }}
+        run: |
+          python3 scripts/assemble.py --frames renders/frames --quality "$QUALITY" --shots "$SHOTS" \
+            --out renders/final/dyson_sphere_${QUALITY}.mp4
+          python3 scripts/compare.py --frames renders/frames --out renders/final/compare.jpg
+          { echo '### Film QA'; echo '```json'; cat renders/final/*.qa.json; echo; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload film
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: film-${{ inputs.quality }}-${{ needs.prepare.outputs.fingerprint }}
+          path: renders/final/
+          retention-days: 30
+          compression-level: 0
+          if-no-files-found: warn
+          overwrite: true
+          
