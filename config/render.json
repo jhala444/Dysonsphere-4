@@ -1,0 +1,27 @@
+{
+  "fps": 24,
+  "total_frames": 720,
+  "resolution": [2560, 1440],
+  "dissolve_frames": 12,
+  "seed": 2026,
+  "view_transform": "AgX",
+  "look": "AgX - Medium High Contrast",
+  "exposure": 0.0,
+  "quality": {
+    "final":   {"scale": 100, "samples": 72, "adaptive_threshold": 0.045, "motion_blur": true},
+    "draft":   {"scale": 50,  "samples": 32,  "adaptive_threshold": 0.08, "motion_blur": true},
+    "preview": {"scale": 25,  "samples": 20,  "adaptive_threshold": 0.08, "motion_blur": false}
+  },
+  "bounces": {"max": 6, "diffuse": 3, "glossy": 4, "transmission": 4, "transparent": 24},
+  "material_ao": true,
+  "validation": {
+    "min_mechanisms_per_shot": 12,
+    "min_mechanism_types_per_shot": 4,
+    "min_motion_px_at_1440p": 3.0,
+    "min_size_px_at_1440p": 8.0,
+    "min_ships_per_shot": 3,
+    "min_star_visible_fraction": 0.10,
+    "max_view_turn_deg_per_s": 8.0,
+    "min_camera_clearance": 0.8
+  }
+}
