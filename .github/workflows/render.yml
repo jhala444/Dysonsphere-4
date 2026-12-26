@@ -47,35 +47,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install headless EGL/OpenGL/Xvfb and verify
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libegl1 \
-            libegl-mesa0 \
-            libgl1 \
-            libgl1-mesa-dri \
-            libglx-mesa0 \
-            libglx0 \
-            libglvnd0 \
-            libgbm1 \
-            libxi6 \
-            libxxf86vm1 \
-            libxfixes3 \
-            libxrender1 \
-            libxkbcommon0 \
-            libsm6 \
-            libice6 \
-            libx11-6 \
-            libxext6 \
-            xvfb
-          sudo ldconfig
-          echo "--- libEGL on disk ---"
-          ls -l /usr/lib/x86_64-linux-gnu/libEGL.so.1
-          echo "--- ldconfig EGL ---"
-          ldconfig -p | grep -m1 libEGL
-
       - name: Unit tests (timing, chunk coverage, gear meshing, job cap)
         run: python3 -m unittest discover -s tests -v
 
@@ -101,38 +72,16 @@ jobs:
           path: .cache/*.tar.xz
           key: ${{ steps.blender-cache.outputs.cache-primary-key }}
 
-      - name: Check Blender linkage and EGL visibility
-        run: |
-          set -euo pipefail
-          echo "BLENDER=${BLENDER:-<unset>}"
-          echo "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-<unset>}"
-          ldconfig -p | grep -E 'libEGL|libGL\.so' | head -20 || true
-          if [ -n "${BLENDER:-}" ]; then
-            ldd "$BLENDER" 2>/dev/null | grep -iE 'egl|libGL' || true
-          fi
-
       - name: Build scene
-        run: |
-          set -euo pipefail
-          export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
-          xvfb-run -a "$BLENDER" -b --factory-startup --python-exit-code 1 --python scripts/build_scene.py -- --out build/dyson.blend
+        run: $BLENDER -b --factory-startup --python-exit-code 1 --python scripts/build_scene.py -- --out build/dyson.blend
 
       - name: Validate (30 s, 11 shots, 12+ moving mechanisms per shot, 1440p)
-        run: |
-          set -euo pipefail
-          export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
-          xvfb-run -a "$BLENDER" -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
+        run: $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
 
       - name: Smoke render one still per shot
-        env:
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GALLIUM_DRIVER: llvmpipe
-          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
         run: |
-          set -euo pipefail
-          export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
           for row in $(python3 -c "import sys;sys.path.insert(0,'scripts');from dyson.timeline import shot_table as t;print(*[f\"{r['id']}:{(r['start']+r['end'])//2}\" for r in t()])"); do
-            xvfb-run -a "$BLENDER" -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+            $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
               --shot "${row%:*}" --frames "${row#*:}" --quality preview --out renders/smoke
           done
 
@@ -169,33 +118,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: Install headless EGL/OpenGL/Xvfb and verify
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            libegl1 \
-            libegl-mesa0 \
-            libgl1 \
-            libgl1-mesa-dri \
-            libglx-mesa0 \
-            libglx0 \
-            libglvnd0 \
-            libgbm1 \
-            libxi6 \
-            libxxf86vm1 \
-            libxfixes3 \
-            libxrender1 \
-            libxkbcommon0 \
-            libsm6 \
-            libice6 \
-            libx11-6 \
-            libxext6 \
-            xvfb
-          sudo ldconfig
-          ls -l /usr/lib/x86_64-linux-gnu/libEGL.so.1
-          ldconfig -p | grep -m1 libEGL
-
       - name: Restore Blender archive
         uses: actions/cache/restore@v6
         with:
@@ -206,16 +128,6 @@ jobs:
         env:
           BLENDER_URL: ${{ vars.BLENDER_URL }}
         run: bash scripts/ci_setup.sh
-
-      - name: Check Blender linkage and EGL visibility
-        run: |
-          set -euo pipefail
-          echo "BLENDER=${BLENDER:-<unset>}"
-          echo "LD_LIBRARY_PATH=${LD_LIBRARY_PATH:-<unset>}"
-          ldconfig -p | grep -E 'libEGL|libGL\.so' | head -20 || true
-          if [ -n "${BLENDER:-}" ]; then
-            ldd "$BLENDER" 2>/dev/null | grep -iE 'egl|libGL' || true
-          fi
 
       - name: Get the scene built once by "prepare"
         uses: actions/download-artifact@v8
@@ -244,13 +156,8 @@ jobs:
       - name: Render frames
         env:
           QUALITY: ${{ inputs.quality }}
-          LIBGL_ALWAYS_SOFTWARE: "1"
-          GALLIUM_DRIVER: llvmpipe
-          MESA_LOADER_DRIVER_OVERRIDE: llvmpipe
         run: |
-          set -euo pipefail
-          export LD_LIBRARY_PATH="/usr/lib/x86_64-linux-gnu:${LD_LIBRARY_PATH:-}"
-          xvfb-run -a "$BLENDER" -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
+          $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
             --shot "${{ matrix.shot }}" --frames "${{ matrix.start }}-${{ matrix.end }}" \
             --quality "$QUALITY" --out renders/frames --time-budget-min 320
 
@@ -318,3 +225,4 @@ jobs:
           compression-level: 0
           if-no-files-found: warn
           overwrite: true
+          
