@@ -47,6 +47,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install headless EGL/OpenGL runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 \
+            libegl-mesa0 \
+            libgl1 \
+            libgl1-mesa-dri \
+            libgbm1 \
+            libxi6 \
+            libxxf86vm1 \
+            libxfixes3 \
+            libxrender1 \
+            libxkbcommon0 \
+            libsm6 \
+            libice6 \
+            libx11-6 \
+            libxext6
+
       - name: Unit tests (timing, chunk coverage, gear meshing, job cap)
         run: python3 -m unittest discover -s tests -v
 
@@ -79,6 +98,9 @@ jobs:
         run: $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/validate.py
 
       - name: Smoke render one still per shot
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
         run: |
           for row in $(python3 -c "import sys;sys.path.insert(0,'scripts');from dyson.timeline import shot_table as t;print(*[f\"{r['id']}:{(r['start']+r['end'])//2}\" for r in t()])"); do
             $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
@@ -118,6 +140,25 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Install headless EGL/OpenGL runtime
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 \
+            libegl-mesa0 \
+            libgl1 \
+            libgl1-mesa-dri \
+            libgbm1 \
+            libxi6 \
+            libxxf86vm1 \
+            libxfixes3 \
+            libxrender1 \
+            libxkbcommon0 \
+            libsm6 \
+            libice6 \
+            libx11-6 \
+            libxext6
+
       - name: Restore Blender archive
         uses: actions/cache/restore@v6
         with:
@@ -156,6 +197,8 @@ jobs:
       - name: Render frames
         env:
           QUALITY: ${{ inputs.quality }}
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          GALLIUM_DRIVER: llvmpipe
         run: |
           $BLENDER -b build/dyson.blend --python-exit-code 1 --python scripts/render.py -- \
             --shot "${{ matrix.shot }}" --frames "${{ matrix.start }}-${{ matrix.end }}" \
@@ -225,4 +268,3 @@ jobs:
           compression-level: 0
           if-no-files-found: warn
           overwrite: true
-          
